@@ -5,9 +5,29 @@ from tkinter import messagebox
 from cryptography.fernet import InvalidToken
 
 from ui import theme
+from ui.icons import get_icon
 from ui.account_dialog import AccountDialog
 from categories import get_categories
 from vault import VaultManager
+
+
+def center_window(window, parent):
+
+    window.update_idletasks()
+    parent.update_idletasks()
+
+    width = window.winfo_width()
+    height = window.winfo_height()
+
+    x = parent.winfo_rootx() + (
+        parent.winfo_width() - width
+    ) // 2
+
+    y = parent.winfo_rooty() + (
+        parent.winfo_height() - height
+    ) // 2
+
+    window.geometry(f"+{max(0, x)}+{max(0, y)}")
 
 
 class DashboardScreen(ctk.CTkFrame):
@@ -29,7 +49,10 @@ class DashboardScreen(ctk.CTkFrame):
 
     def build_interface(self):
 
-        # Sidebar
+        # ==========================
+        # SIDEBAR
+        # ==========================
+
         sidebar = ctk.CTkFrame(
             self,
             width=210,
@@ -42,10 +65,16 @@ class DashboardScreen(ctk.CTkFrame):
 
         ctk.CTkLabel(
             sidebar,
+            text="",
+            image=get_icon("lock", size=42)
+        ).pack(pady=(25, 10))
+
+        ctk.CTkLabel(
+            sidebar,
             text="CypherSafe",
             font=theme.subheading_font(),
             text_color=theme.WHITE
-        ).pack(pady=(30, 2))
+        ).pack(pady=(0, 2))
 
         ctk.CTkLabel(
             sidebar,
@@ -73,10 +102,13 @@ class DashboardScreen(ctk.CTkFrame):
         ctk.CTkButton(
             sidebar,
             text="Log Out",
+            image=get_icon("logout"),
+            compound="left",
             fg_color=theme.DARK_GREEN,
             hover_color=theme.PRIMARY_HOVER,
             font=theme.button_font(),
             height=44,
+            corner_radius=8,
             command=self.logout
         ).pack(
             side="bottom",
@@ -85,7 +117,10 @@ class DashboardScreen(ctk.CTkFrame):
             pady=20
         )
 
-        # Main content
+        # ==========================
+        # MAIN CONTENT
+        # ==========================
+
         content = ctk.CTkFrame(
             self,
             fg_color=theme.WHITE
@@ -116,7 +151,10 @@ class DashboardScreen(ctk.CTkFrame):
             text_color=theme.MUTED_TEXT
         ).pack(anchor="w", pady=(0, 20))
 
-        # Statistics
+        # ==========================
+        # STATISTICS
+        # ==========================
+
         stats = ctk.CTkFrame(
             content,
             fg_color="transparent"
@@ -125,7 +163,11 @@ class DashboardScreen(ctk.CTkFrame):
         stats.pack(fill="x", pady=(0, 20))
 
         for column in range(3):
-            stats.grid_columnconfigure(column, weight=1)
+            stats.grid_columnconfigure(
+                column,
+                weight=1,
+                uniform="statistics"
+            )
 
         self.total_label = self.stat_card(
             stats, 0, "Total Passwords", "0"
@@ -139,7 +181,10 @@ class DashboardScreen(ctk.CTkFrame):
             stats, 2, "Vault Status", "Unlocked"
         )
 
-        # Search and filters
+        # ==========================
+        # SEARCH AND FILTERS
+        # ==========================
+
         toolbar = ctk.CTkFrame(
             content,
             fg_color="transparent"
@@ -147,16 +192,52 @@ class DashboardScreen(ctk.CTkFrame):
 
         toolbar.pack(fill="x", pady=(0, 15))
 
-        self.search = theme.create_entry(
+        search_container = ctk.CTkFrame(
             toolbar,
-            placeholder="Search passwords..."
+            fg_color=theme.WHITE,
+            border_width=1,
+            border_color=theme.LIGHT_GREY,
+            corner_radius=8,
+            height=44
+        )
+
+        search_container.pack(
+            side="left",
+            fill="x",
+            expand=True,
+            padx=(0, 8)
+        )
+
+        ctk.CTkLabel(
+            search_container,
+            text="",
+            image=get_icon(
+                "search",
+                color=theme.MUTED_TEXT,
+                size=18
+            )
+        ).pack(
+            side="left",
+            padx=(12, 5)
+        )
+
+        self.search = ctk.CTkEntry(
+            search_container,
+            placeholder_text="Search passwords...",
+            font=theme.label_font(),
+            fg_color=theme.WHITE,
+            text_color=theme.DARK_GREEN,
+            placeholder_text_color=theme.MUTED_TEXT,
+            border_width=0,
+            height=42
         )
 
         self.search.pack(
             side="left",
             fill="x",
             expand=True,
-            padx=(0, 8)
+            padx=(0, 8),
+            pady=1
         )
 
         self.search.bind(
@@ -189,7 +270,10 @@ class DashboardScreen(ctk.CTkFrame):
             width=150
         ).pack(side="right")
 
-        # Password table
+        # ==========================
+        # PASSWORD TABLE
+        # ==========================
+
         self.table = ctk.CTkScrollableFrame(
             content,
             fg_color=theme.WHITE,
@@ -204,30 +288,52 @@ class DashboardScreen(ctk.CTkFrame):
         )
 
         for column, weight in enumerate(
-            [2, 2, 1, 2, 3]
+            [2, 2, 2, 2, 3]
         ):
             self.table.grid_columnconfigure(
                 column,
                 weight=weight
             )
 
+    # ==========================
+    # SIDEBAR NAVIGATION
+    # ==========================
+
     def nav_button(self, parent, text, command):
+
+        icons = {
+            "Home": "home",
+            "Add Password": "add",
+            "Categories": "categories",
+            "Settings": "settings"
+        }
 
         ctk.CTkButton(
             parent,
             text=text,
+            image=get_icon(icons[text]),
+            compound="left",
             command=command,
-            fg_color="transparent",
+            fg_color=(
+                theme.PRIMARY_HOVER
+                if text == "Home"
+                else "transparent"
+            ),
             hover_color=theme.PRIMARY_HOVER,
             text_color=theme.WHITE,
             font=theme.label_font(),
             anchor="w",
-            height=45
+            height=45,
+            corner_radius=8
         ).pack(
             fill="x",
             padx=12,
-            pady=3
+            pady=4
         )
+
+    # ==========================
+    # STATISTIC CARDS
+    # ==========================
 
     def stat_card(self, parent, column, title, value):
 
@@ -251,7 +357,11 @@ class DashboardScreen(ctk.CTkFrame):
             text=title,
             font=theme.label_font(),
             text_color=theme.DARK_GREEN
-        ).pack(anchor="w", padx=15, pady=(15, 5))
+        ).pack(
+            anchor="w",
+            padx=15,
+            pady=(15, 5)
+        )
 
         label = ctk.CTkLabel(
             card,
@@ -267,6 +377,10 @@ class DashboardScreen(ctk.CTkFrame):
         )
 
         return label
+
+    # ==========================
+    # REFRESH PASSWORD TABLE
+    # ==========================
 
     def refresh(self):
 
@@ -308,7 +422,7 @@ class DashboardScreen(ctk.CTkFrame):
                 ),
                 fg_color=theme.LIGHT_GREY,
                 text_color=theme.DARK_GREEN,
-                height=40
+                height=42
             ).grid(
                 row=0,
                 column=column,
@@ -335,6 +449,10 @@ class DashboardScreen(ctk.CTkFrame):
 
             self.create_row(row, entry)
 
+    # ==========================
+    # PASSWORD TABLE ROW
+    # ==========================
+
     def create_row(self, row, entry):
 
         values = [
@@ -359,7 +477,7 @@ class DashboardScreen(ctk.CTkFrame):
                 font=theme.small_font(),
                 text_color=theme.DARK_GREEN,
                 fg_color=background,
-                height=50,
+                height=52,
                 wraplength=125
             )
 
@@ -387,11 +505,22 @@ class DashboardScreen(ctk.CTkFrame):
             pady=1
         )
 
-        show_button = ctk.CTkButton(
+        button_container = ctk.CTkFrame(
             actions,
+            fg_color="transparent"
+        )
+
+        button_container.pack(
+            expand=True,
+            pady=8
+        )
+
+        show_button = ctk.CTkButton(
+            button_container,
             text="Show",
-            width=48,
-            height=30,
+            width=52,
+            height=32,
+            corner_radius=6,
             fg_color=theme.PRIMARY,
             hover_color=theme.PRIMARY_HOVER,
             font=theme.small_font()
@@ -407,15 +536,15 @@ class DashboardScreen(ctk.CTkFrame):
 
         show_button.pack(
             side="left",
-            padx=3,
-            pady=10
+            padx=3
         )
 
         ctk.CTkButton(
-            actions,
+            button_container,
             text="Edit",
-            width=45,
-            height=30,
+            width=48,
+            height=32,
+            corner_radius=6,
             fg_color=theme.LIGHT_GREY,
             hover_color=theme.LIGHT_GREEN,
             text_color=theme.DARK_GREEN,
@@ -424,32 +553,55 @@ class DashboardScreen(ctk.CTkFrame):
         ).pack(side="left", padx=3)
 
         ctk.CTkButton(
-            actions,
+            button_container,
             text="Delete",
-            width=50,
-            height=30,
+            width=55,
+            height=32,
+            corner_radius=6,
             fg_color=theme.ERROR,
             hover_color=theme.ERROR_HOVER,
             font=theme.small_font(),
             command=lambda: self.delete_password(entry)
         ).pack(side="left", padx=3)
 
+    # ==========================
+    # ADD PASSWORD
+    # ==========================
+
     def add_password(self):
 
-        AccountDialog(
+        dialog = AccountDialog(
             self,
             self.vault,
             self.refresh
         )
 
+        center_window(
+            dialog,
+            self.winfo_toplevel()
+        )
+
+    # ==========================
+    # EDIT PASSWORD
+    # ==========================
+
     def edit_password(self, entry):
 
-        AccountDialog(
+        dialog = AccountDialog(
             self,
             self.vault,
             self.refresh,
             entry=entry
         )
+
+        center_window(
+            dialog,
+            self.winfo_toplevel()
+        )
+
+    # ==========================
+    # DELETE PASSWORD
+    # ==========================
 
     def delete_password(self, entry):
 
@@ -465,6 +617,10 @@ class DashboardScreen(ctk.CTkFrame):
             self.vault.delete_password(entry["id"])
             self.refresh()
 
+    # ==========================
+    # SHOW AND HIDE PASSWORD
+    # ==========================
+
     def toggle_password(self, entry, label, button):
 
         if button.cget("text") == "Hide":
@@ -476,11 +632,10 @@ class DashboardScreen(ctk.CTkFrame):
         dialog = ctk.CTkToplevel(self)
 
         dialog.title("Confirm Master Password")
-        dialog.geometry("380x240")
+        dialog.geometry("420x300")
         dialog.resizable(False, False)
         dialog.configure(fg_color=theme.WHITE)
         dialog.transient(self.winfo_toplevel())
-        dialog.grab_set()
 
         ctk.CTkLabel(
             dialog,
@@ -489,19 +644,32 @@ class DashboardScreen(ctk.CTkFrame):
             text_color=theme.DARK_GREEN
         ).pack(pady=(25, 10))
 
+        ctk.CTkLabel(
+            dialog,
+            text="Verify your identity to reveal this password.",
+            font=theme.small_font(),
+            text_color=theme.MUTED_TEXT,
+            wraplength=350
+        ).pack(pady=(0, 10))
+
         password = theme.create_entry(
             dialog,
             placeholder="Enter master password",
             show="*"
         )
 
-        password.pack(fill="x", padx=30, pady=10)
+        password.pack(
+            fill="x",
+            padx=30,
+            pady=10
+        )
 
         error_label = ctk.CTkLabel(
             dialog,
             text="",
             text_color=theme.ERROR,
-            font=theme.small_font()
+            font=theme.small_font(),
+            wraplength=350
         )
 
         error_label.pack()
@@ -521,29 +689,57 @@ class DashboardScreen(ctk.CTkFrame):
                 password.delete(0, "end")
                 dialog.destroy()
 
-            except (PermissionError, ValueError) as error:
-
-                error_label.configure(text=str(error))
-                password.delete(0, "end")
-
             except InvalidToken:
 
                 error_label.configure(
                     text="Unable to decrypt this password."
                 )
 
+                password.delete(0, "end")
+
+            except (PermissionError, ValueError) as error:
+
+                error_label.configure(text=str(error))
+                password.delete(0, "end")
+
         theme.create_button(
             dialog,
             text="Confirm",
             command=confirm
-        ).pack(fill="x", padx=30, pady=10)
+        ).pack(
+            fill="x",
+            padx=30,
+            pady=(10, 5)
+        )
+
+        ctk.CTkButton(
+            dialog,
+            text="Cancel",
+            fg_color="transparent",
+            hover_color=theme.LIGHT_GREY,
+            text_color=theme.DARK_GREEN,
+            command=dialog.destroy
+        ).pack(
+            fill="x",
+            padx=30
+        )
 
         password.bind(
             "<Return>",
             lambda event: confirm()
         )
 
+        center_window(
+            dialog,
+            self.winfo_toplevel()
+        )
+
+        dialog.grab_set()
         password.focus_set()
+
+    # ==========================
+    # HOME
+    # ==========================
 
     def show_home(self):
 
@@ -551,22 +747,34 @@ class DashboardScreen(ctk.CTkFrame):
         self.category_filter.set("All")
         self.refresh()
 
+    # ==========================
+    # CATEGORIES
+    # ==========================
+
     def show_categories(self):
 
         dialog = ctk.CTkToplevel(self)
 
         dialog.title("Categories")
-        dialog.geometry("350x550")
+        dialog.geometry("380x580")
+        dialog.resizable(False, False)
         dialog.configure(fg_color=theme.WHITE)
         dialog.transient(self.winfo_toplevel())
-        dialog.grab_set()
 
         ctk.CTkLabel(
             dialog,
             text="Categories",
             font=theme.heading_font(),
             text_color=theme.DARK_GREEN
-        ).pack(pady=15)
+        ).pack(pady=(20, 5))
+
+        ctk.CTkLabel(
+            dialog,
+            text="Select a category to filter your passwords.",
+            font=theme.small_font(),
+            text_color=theme.MUTED_TEXT,
+            wraplength=330
+        ).pack(pady=(0, 10))
 
         container = ctk.CTkScrollableFrame(
             dialog,
@@ -594,22 +802,134 @@ class DashboardScreen(ctk.CTkFrame):
                 text=category,
                 command=lambda c=category:
                     select_category(c)
-            ).pack(fill="x", pady=4)
+            ).pack(
+                fill="x",
+                pady=4
+            )
+
+        ctk.CTkButton(
+            dialog,
+            text="Close",
+            fg_color="transparent",
+            hover_color=theme.LIGHT_GREY,
+            text_color=theme.DARK_GREEN,
+            command=dialog.destroy
+        ).pack(
+            fill="x",
+            padx=25,
+            pady=(0, 15)
+        )
+
+        center_window(
+            dialog,
+            self.winfo_toplevel()
+        )
+
+        dialog.grab_set()
+
+    # ==========================
+    # SETTINGS
+    # ==========================
 
     def show_settings(self):
 
         user = self.auth.get_current_user()
 
-        messagebox.showinfo(
-            "Settings",
-            f"Account: {user['username']}\n\n"
-            "Application: CypherSafe\n"
-            "Version: 1.0\n"
-            "Storage: Local SQLite database\n"
-            "Encryption: Fernet\n"
-            "Password hashing: Argon2id",
-            parent=self.winfo_toplevel()
+        dialog = ctk.CTkToplevel(self)
+
+        dialog.title("Settings")
+        dialog.geometry("440x440")
+        dialog.resizable(False, False)
+        dialog.configure(fg_color=theme.WHITE)
+        dialog.transient(self.winfo_toplevel())
+
+        ctk.CTkLabel(
+            dialog,
+            text="Settings",
+            font=theme.heading_font(),
+            text_color=theme.DARK_GREEN
+        ).pack(
+            anchor="w",
+            padx=25,
+            pady=(25, 5)
         )
+
+        ctk.CTkLabel(
+            dialog,
+            text="Account and application information",
+            font=theme.small_font(),
+            text_color=theme.MUTED_TEXT
+        ).pack(
+            anchor="w",
+            padx=25,
+            pady=(0, 20)
+        )
+
+        information = [
+            ("Account", user["username"]),
+            ("Application", "CypherSafe"),
+            ("Version", "1.0"),
+            ("Storage", "Local SQLite database"),
+            ("Encryption", "Fernet"),
+            ("Password hashing", "Argon2id")
+        ]
+
+        for title, value in information:
+
+            row = ctk.CTkFrame(
+                dialog,
+                fg_color=theme.LIGHT_GREEN,
+                corner_radius=6
+            )
+
+            row.pack(
+                fill="x",
+                padx=25,
+                pady=3
+            )
+
+            ctk.CTkLabel(
+                row,
+                text=title,
+                font=theme.label_font(),
+                text_color=theme.DARK_GREEN
+            ).pack(
+                side="left",
+                padx=12,
+                pady=5
+            )
+
+            ctk.CTkLabel(
+                row,
+                text=value,
+                font=theme.small_font(),
+                text_color=theme.PRIMARY
+            ).pack(
+                side="right",
+                padx=12,
+                pady=5
+            )
+
+        theme.create_button(
+            dialog,
+            text="Close",
+            command=dialog.destroy
+        ).pack(
+            fill="x",
+            padx=25,
+            pady=15
+        )
+
+        center_window(
+            dialog,
+            self.winfo_toplevel()
+        )
+
+        dialog.grab_set()
+
+    # ==========================
+    # LOGOUT
+    # ==========================
 
     def logout(self):
 
