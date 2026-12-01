@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+*.key
+.env
+data/
+build/
+dist/
+*.spec
+.vscode/
