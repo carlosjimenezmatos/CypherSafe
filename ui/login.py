@@ -1,5 +1,4 @@
 
-import tkinter as tk
 import customtkinter as ctk
 
 from ui import theme
@@ -7,7 +6,13 @@ from ui import theme
 
 class LoginScreen(ctk.CTkFrame):
 
-    def __init__(self, parent, auth, on_login, on_register):
+    def __init__(
+        self,
+        parent,
+        auth,
+        on_login,
+        on_register
+    ):
 
         super().__init__(
             parent,
@@ -18,36 +23,20 @@ class LoginScreen(ctk.CTkFrame):
         self.auth = auth
         self.on_login = on_login
         self.on_register = on_register
-        self.password_visible = False
 
         self.build_interface()
 
     def build_interface(self):
 
-        self.background = tk.Canvas(
-            self,
-            bg=theme.WHITE,
-            highlightthickness=0
-        )
-
-        self.background.place(
-            relwidth=1,
-            relheight=1
-        )
-
-        self.background.bind(
-            "<Configure>",
-            self.draw_background
-        )
+        self.background = theme.create_background(self)
 
         self.card = ctk.CTkFrame(
             self,
-            width=420,
-            height=540,
+            width=440,
             fg_color=theme.WHITE,
             border_width=1,
             border_color=theme.LIGHT_GREY,
-            corner_radius=16
+            corner_radius=18
         )
 
         self.card.place(
@@ -56,45 +45,10 @@ class LoginScreen(ctk.CTkFrame):
             anchor="center"
         )
 
-        self.card.pack_propagate(False)
-
-        # Padlock logo
-        logo = tk.Canvas(
+        theme.create_logo(
             self.card,
-            width=80,
-            height=80,
-            bg=theme.WHITE,
-            highlightthickness=0
-        )
-
-        logo.pack(pady=(25, 5))
-
-        logo.create_arc(
-            22, 5, 58, 55,
-            start=0,
-            extent=180,
-            style="arc",
-            outline=theme.PRIMARY,
-            width=7
-        )
-
-        logo.create_rectangle(
-            14, 30, 66, 72,
-            fill=theme.PRIMARY,
-            outline=theme.PRIMARY
-        )
-
-        logo.create_oval(
-            35, 42, 45, 52,
-            fill=theme.WHITE,
-            outline=theme.WHITE
-        )
-
-        logo.create_rectangle(
-            38, 48, 42, 61,
-            fill=theme.WHITE,
-            outline=theme.WHITE
-        )
+            size=72
+        ).pack(pady=(28, 10))
 
         ctk.CTkLabel(
             self.card,
@@ -108,16 +62,18 @@ class LoginScreen(ctk.CTkFrame):
             text="Secure your digital life",
             font=theme.description_font(),
             text_color=theme.MUTED_TEXT
-        ).pack(pady=(2, 20))
+        ).pack(pady=(3, 24))
 
         form = ctk.CTkFrame(
             self.card,
-            fg_color="transparent"
+            fg_color="transparent",
+            width=350
         )
 
         form.pack(
             fill="x",
-            padx=40
+            padx=42,
+            pady=(0, 24)
         )
 
         ctk.CTkLabel(
@@ -129,12 +85,13 @@ class LoginScreen(ctk.CTkFrame):
 
         self.username_entry = theme.create_entry(
             form,
-            placeholder="Enter your username"
+            placeholder="Enter your username",
+            width=350
         )
 
         self.username_entry.pack(
             fill="x",
-            pady=(4, 14)
+            pady=(5, 16)
         )
 
         ctk.CTkLabel(
@@ -144,43 +101,14 @@ class LoginScreen(ctk.CTkFrame):
             text_color=theme.DARK_GREEN
         ).pack(anchor="w")
 
-        password_frame = ctk.CTkFrame(
+        self.password_field = theme.PasswordField(
             form,
-            fg_color="transparent"
+            placeholder="Enter your master password"
         )
 
-        password_frame.pack(
+        self.password_field.pack(
             fill="x",
-            pady=(4, 10)
-        )
-
-        self.password_entry = theme.create_entry(
-            password_frame,
-            placeholder="Enter your master password",
-            show="*"
-        )
-
-        self.password_entry.pack(
-            side="left",
-            fill="x",
-            expand=True
-        )
-
-        self.toggle_button = ctk.CTkButton(
-            password_frame,
-            text="Show",
-            width=55,
-            height=44,
-            fg_color=theme.LIGHT_GREEN,
-            hover_color=theme.LIGHT_GREY,
-            text_color=theme.PRIMARY,
-            font=theme.small_font(),
-            command=self.toggle_password
-        )
-
-        self.toggle_button.pack(
-            side="right",
-            padx=(5, 0)
+            pady=(5, 8)
         )
 
         self.message = ctk.CTkLabel(
@@ -188,7 +116,7 @@ class LoginScreen(ctk.CTkFrame):
             text="",
             font=theme.small_font(),
             text_color=theme.ERROR,
-            wraplength=330
+            wraplength=340
         )
 
         self.message.pack(fill="x")
@@ -197,87 +125,47 @@ class LoginScreen(ctk.CTkFrame):
             form,
             text="Login",
             command=self.login
-        ).pack(fill="x", pady=(8, 12))
+        ).pack(
+            fill="x",
+            pady=(8, 10)
+        )
 
-        ctk.CTkButton(
+        theme.create_link(
             form,
             text="Create an account",
-            fg_color="transparent",
-            hover_color=theme.LIGHT_GREEN,
-            text_color=theme.PRIMARY,
-            font=theme.label_font(),
             command=self.on_register
         ).pack(fill="x")
 
-        self.password_entry.bind(
+        self.password_field.entry.bind(
             "<Return>",
             lambda event: self.login()
         )
 
+        self.username_entry.bind(
+            "<Return>",
+            lambda event:
+                self.password_field.focus_entry()
+        )
+
         self.username_entry.focus_set()
-
-    def draw_background(self, event):
-
-        self.background.delete("all")
-
-        width = event.width
-        height = event.height
-
-        self.background.create_polygon(
-            0, height * 0.80,
-            width * 0.20, height * 0.69,
-            width * 0.48, height * 0.91,
-            width * 0.75, height * 0.78,
-            width, height * 0.72,
-            width, height,
-            0, height,
-            fill="#E0EFE8",
-            outline="",
-            smooth=True
-        )
-
-        self.background.create_polygon(
-            0, height * 0.90,
-            width * 0.25, height * 0.79,
-            width * 0.50, height * 0.98,
-            width * 0.80, height * 0.88,
-            width, height * 0.81,
-            width, height,
-            0, height,
-            fill=theme.PRIMARY,
-            outline="",
-            smooth=True
-        )
-
-    def toggle_password(self):
-
-        self.password_visible = not self.password_visible
-
-        self.password_entry.configure(
-            show="" if self.password_visible else "*"
-        )
-
-        self.toggle_button.configure(
-            text="Hide" if self.password_visible else "Show"
-        )
 
     def login(self):
 
         username = self.username_entry.get()
-        password = self.password_entry.get()
+        password = self.password_field.get()
 
         success, message = self.auth.login(
             username,
             password
         )
 
+        self.password_field.clear()
+
         if success:
 
-            self.password_entry.delete(0, "end")
             self.on_login()
 
         else:
 
             self.message.configure(text=message)
-            self.password_entry.delete(0, "end")
-            self.password_entry.focus_set()
+            self.password_field.focus_entry()

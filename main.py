@@ -1,12 +1,17 @@
 
+import sys
+import ctypes
 import customtkinter as ctk
-from ui.dashboard import DashboardScreen
+
 from tkinter import messagebox
+from PIL import ImageTk
 
 from auth import AuthManager
 from ui import theme
+from ui.icons import create_app_icon
 from ui.login import LoginScreen
 from ui.setup import SetupScreen
+from ui.dashboard import DashboardScreen
 
 
 class CypherSafeApp(ctk.CTk):
@@ -15,9 +20,23 @@ class CypherSafeApp(ctk.CTk):
 
         theme.configure_theme()
 
+        if sys.platform == "win32":
+
+            try:
+
+                ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+                    "CypherSafe.PasswordManager.1.0"
+                )
+
+            except (AttributeError, OSError):
+
+                pass
+
         super().__init__()
 
-        self.title("CypherSafe - Password Manager")
+        self.title(
+            "CypherSafe - Password Manager"
+        )
 
         self.geometry(
             f"{theme.WINDOW_WIDTH}x{theme.WINDOW_HEIGHT}"
@@ -27,6 +46,16 @@ class CypherSafeApp(ctk.CTk):
 
         self.configure(
             fg_color=theme.WHITE
+        )
+
+        self.app_icon = ImageTk.PhotoImage(
+            create_app_icon(),
+            master=self
+        )
+
+        self.iconphoto(
+            True,
+            self.app_icon
         )
 
         self.auth = AuthManager()
@@ -85,7 +114,8 @@ class CypherSafeApp(ctk.CTk):
         messagebox.showinfo(
             "Account created",
             "Your account has been created successfully. "
-            "You can now log in."
+            "You can now log in.",
+            parent=self
         )
 
         self.show_login()
@@ -93,6 +123,7 @@ class CypherSafeApp(ctk.CTk):
     def show_dashboard(self):
 
         if not self.auth.is_authenticated():
+
             self.show_login()
             return
 

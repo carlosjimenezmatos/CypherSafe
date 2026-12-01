@@ -2,32 +2,46 @@
 import customtkinter as ctk
 
 from ui import theme
+from ui.icons import get_icon
 from categories import categorise_website
 
 
 class AccountDialog(ctk.CTkToplevel):
 
-    def __init__(self, parent, vault, on_save, entry=None):
+    def __init__(
+        self,
+        parent,
+        vault,
+        on_save,
+        entry=None
+    ):
 
         super().__init__(parent)
 
         self.vault = vault
         self.on_save = on_save
         self.entry = entry
-        self.password_visible = False
 
         self.title(
-            "Edit Password" if entry else "Add Password"
+            "Edit Password" if entry
+            else "Add Password"
         )
 
-        self.geometry("460x560")
+        self.geometry("480x570")
         self.resizable(False, False)
         self.configure(fg_color=theme.WHITE)
 
         self.transient(parent.winfo_toplevel())
-        self.grab_set()
 
         self.build_interface()
+
+        theme.center_window(
+            self,
+            parent.winfo_toplevel()
+        )
+
+        self.grab_set()
+        self.website.focus_set()
 
     def build_interface(self):
 
@@ -43,13 +57,48 @@ class AccountDialog(ctk.CTkToplevel):
             pady=25
         )
 
-        ctk.CTkLabel(
+        header = ctk.CTkFrame(
             form,
+            fg_color="transparent"
+        )
+
+        header.pack(
+            fill="x",
+            pady=(0, 4)
+        )
+
+        ctk.CTkLabel(
+            header,
+            text="",
+            image=get_icon(
+                "edit" if self.entry else "add",
+                color=theme.PRIMARY,
+                size=30
+            )
+        ).pack(
+            side="left",
+            padx=(0, 12)
+        )
+
+        ctk.CTkLabel(
+            header,
             text="Edit Password" if self.entry
             else "Add Password",
             font=theme.heading_font(),
             text_color=theme.DARK_GREEN
-        ).pack(anchor="w", pady=(0, 20))
+        ).pack(side="left")
+
+        ctk.CTkLabel(
+            form,
+            text="Update your saved credentials."
+            if self.entry
+            else "Store a new credential in your secure vault.",
+            font=theme.small_font(),
+            text_color=theme.MUTED_TEXT
+        ).pack(
+            anchor="w",
+            pady=(0, 18)
+        )
 
         self.website = self.create_field(
             form,
@@ -63,30 +112,75 @@ class AccountDialog(ctk.CTkToplevel):
             "Enter username or email"
         )
 
-        self.password = self.create_field(
+        ctk.CTkLabel(
             form,
-            "Password",
-            "",
-            secret=True
+            text="Password",
+            font=theme.label_font(),
+            text_color=theme.DARK_GREEN
+        ).pack(anchor="w")
+
+        self.password_field = theme.PasswordField(
+            form,
+            placeholder=(
+                "Enter new password"
+                if self.entry
+                else "Enter password"
+            )
         )
 
-        ctk.CTkCheckBox(
+        self.password_field.pack(
+            fill="x",
+            pady=(4, 10)
+        )
+
+        if self.entry:
+
+            ctk.CTkLabel(
+                form,
+                text="Leave blank to keep the existing password.",
+                font=theme.small_font(),
+                text_color=theme.MUTED_TEXT
+            ).pack(
+                anchor="w",
+                pady=(0, 8)
+            )
+
+        category_box = ctk.CTkFrame(
             form,
-            text="Show password",
-            text_color=theme.DARK_GREEN,
-            fg_color=theme.PRIMARY,
-            hover_color=theme.PRIMARY_HOVER,
-            command=self.toggle_password
-        ).pack(anchor="w", pady=(0, 12))
+            fg_color=theme.LIGHT_GREEN,
+            corner_radius=8
+        )
+
+        category_box.pack(
+            fill="x",
+            pady=(5, 8)
+        )
+
+        ctk.CTkLabel(
+            category_box,
+            text="",
+            image=get_icon(
+                "categories",
+                color=theme.PRIMARY,
+                size=20
+            )
+        ).pack(
+            side="left",
+            padx=(12, 8),
+            pady=10
+        )
 
         self.category_label = ctk.CTkLabel(
-            form,
+            category_box,
             text="Category: Other",
             font=theme.label_font(),
             text_color=theme.PRIMARY
         )
 
-        self.category_label.pack(anchor="w")
+        self.category_label.pack(
+            side="left",
+            pady=10
+        )
 
         self.website.bind(
             "<KeyRelease>",
@@ -98,28 +192,22 @@ class AccountDialog(ctk.CTkToplevel):
             text="",
             text_color=theme.ERROR,
             font=theme.small_font(),
-            wraplength=390
+            wraplength=400
         )
 
-        self.message.pack(fill="x", pady=5)
+        self.message.pack(fill="x")
 
         if self.entry:
 
             self.website.insert(
-                0, self.entry["website"]
+                0,
+                self.entry["website"]
             )
 
             self.username.insert(
-                0, self.entry["username"]
+                0,
+                self.entry["username"]
             )
-
-            ctk.CTkLabel(
-                form,
-                text="Leave password blank to keep "
-                     "the existing password.",
-                font=theme.small_font(),
-                text_color=theme.MUTED_TEXT
-            ).pack(anchor="w")
 
             self.update_category()
 
@@ -128,23 +216,27 @@ class AccountDialog(ctk.CTkToplevel):
             text="Save Changes" if self.entry
             else "Save Password",
             command=self.save
-        ).pack(fill="x", pady=(10, 8))
+        ).pack(
+            fill="x",
+            pady=(8, 5)
+        )
 
-        ctk.CTkButton(
+        theme.create_link(
             form,
             text="Cancel",
-            fg_color="transparent",
-            hover_color=theme.LIGHT_GREY,
-            text_color=theme.DARK_GREEN,
             command=self.destroy
         ).pack(fill="x")
+
+        self.password_field.entry.bind(
+            "<Return>",
+            lambda event: self.save()
+        )
 
     def create_field(
         self,
         parent,
         label,
-        placeholder,
-        secret=False
+        placeholder
     ):
 
         ctk.CTkLabel(
@@ -156,21 +248,15 @@ class AccountDialog(ctk.CTkToplevel):
 
         entry = theme.create_entry(
             parent,
-            placeholder=placeholder,
-            show="*" if secret else ""
+            placeholder=placeholder
         )
 
-        entry.pack(fill="x", pady=(4, 12))
+        entry.pack(
+            fill="x",
+            pady=(4, 12)
+        )
 
         return entry
-
-    def toggle_password(self):
-
-        self.password_visible = not self.password_visible
-
-        self.password.configure(
-            show="" if self.password_visible else "*"
-        )
 
     def update_category(self, event=None):
 
@@ -186,7 +272,7 @@ class AccountDialog(ctk.CTkToplevel):
 
         website = self.website.get()
         username = self.username.get()
-        password = self.password.get()
+        password = self.password_field.get()
 
         try:
 
@@ -200,6 +286,7 @@ class AccountDialog(ctk.CTkToplevel):
                 )
 
                 if not updated:
+
                     raise ValueError("Entry not found.")
 
             else:
@@ -210,10 +297,13 @@ class AccountDialog(ctk.CTkToplevel):
                     password
                 )
 
-            self.password.delete(0, "end")
+            self.password_field.clear()
+
             self.destroy()
             self.on_save()
 
         except (ValueError, PermissionError) as error:
 
-            self.message.configure(text=str(error))
+            self.message.configure(
+                text=str(error)
+            )

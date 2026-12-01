@@ -1,117 +1,187 @@
+
 from PIL import Image, ImageDraw
 import customtkinter as ctk
 
 
-def get_icon(name, color="#FFFFFF", size=20):
+def draw_icon(name, color="#FFFFFF"):
 
-    image = Image.new("RGBA", (48, 48))
+    image = Image.new("RGBA", (96, 96))
     draw = ImageDraw.Draw(image)
 
     if name == "home":
         draw.line(
-            [(5, 23), (24, 6), (43, 23)],
-            fill=color, width=4
+            [(10, 46), (48, 12), (86, 46)],
+            fill=color, width=7
         )
         draw.line(
-            [(11, 20), (11, 42), (37, 42), (37, 20)],
-            fill=color, width=4
+            [(22, 40), (22, 84), (74, 84), (74, 40)],
+            fill=color, width=7
         )
         draw.rectangle(
-            (20, 29, 28, 42),
-            outline=color, width=3
+            (40, 58, 56, 84),
+            outline=color, width=5
         )
 
     elif name == "add":
         draw.rounded_rectangle(
-            (6, 6, 42, 42),
-            radius=7, outline=color, width=4
+            (12, 12, 84, 84),
+            radius=14, outline=color, width=7
         )
-        draw.line(
-            (24, 14, 24, 34),
-            fill=color, width=4
-        )
-        draw.line(
-            (14, 24, 34, 24),
-            fill=color, width=4
-        )
+        draw.line((48, 28, 48, 68), fill=color, width=7)
+        draw.line((28, 48, 68, 48), fill=color, width=7)
 
     elif name == "categories":
         draw.line(
-            [(5, 13), (19, 13), (24, 19),
-             (43, 19), (43, 40), (5, 40), (5, 13)],
-            fill=color, width=4
+            [(10, 26), (38, 26), (48, 38),
+             (86, 38), (86, 80), (10, 80), (10, 26)],
+            fill=color, width=7
         )
 
     elif name == "settings":
         draw.ellipse(
-            (9, 9, 39, 39),
-            outline=color, width=4
+            (18, 18, 78, 78),
+            outline=color, width=7
         )
         draw.ellipse(
-            (18, 18, 30, 30),
-            outline=color, width=4
+            (36, 36, 60, 60),
+            outline=color, width=6
         )
 
-        for x1, y1, x2, y2 in [
-            (24, 2, 24, 9),
-            (24, 39, 24, 46),
-            (2, 24, 9, 24),
-            (39, 24, 46, 24),
-            (8, 8, 14, 14),
-            (34, 34, 40, 40),
-            (8, 40, 14, 34),
-            (34, 14, 40, 8)
+        for points in [
+            (48, 4, 48, 18),
+            (48, 78, 48, 92),
+            (4, 48, 18, 48),
+            (78, 48, 92, 48),
+            (16, 16, 28, 28),
+            (68, 68, 80, 80),
+            (16, 80, 28, 68),
+            (68, 28, 80, 16)
         ]:
-            draw.line(
-                (x1, y1, x2, y2),
-                fill=color, width=4
-            )
+            draw.line(points, fill=color, width=7)
 
     elif name == "logout":
         draw.line(
-            [(21, 6), (6, 6), (6, 42), (21, 42)],
-            fill=color, width=4
+            [(42, 12), (12, 12), (12, 84), (42, 84)],
+            fill=color, width=7
         )
+        draw.line((34, 48, 84, 48), fill=color, width=7)
         draw.line(
-            (17, 24, 42, 24),
-            fill=color, width=4
-        )
-        draw.line(
-            [(32, 14), (42, 24), (32, 34)],
-            fill=color, width=4
+            [(64, 28), (84, 48), (64, 68)],
+            fill=color, width=7
         )
 
     elif name == "search":
         draw.ellipse(
-            (5, 5, 31, 31),
-            outline=color, width=4
+            (10, 10, 62, 62),
+            outline=color, width=7
         )
-        draw.line(
-            (28, 28, 43, 43),
-            fill=color, width=4
-        )
+        draw.line((56, 56, 86, 86), fill=color, width=7)
 
     elif name == "lock":
         draw.arc(
-            (12, 3, 36, 30),
-            start=180, end=360,
-            fill=color, width=5
+            (24, 6, 72, 60),
+            start=180,
+            end=360,
+            fill=color,
+            width=9
         )
         draw.rounded_rectangle(
-            (7, 20, 41, 45),
-            radius=4, fill=color
+            (14, 40, 82, 90),
+            radius=8,
+            fill=color
         )
+
+        keyhole = (
+            "#07543F"
+            if color.upper() == "#FFFFFF"
+            else "#FFFFFF"
+        )
+
+        draw.ellipse((42, 52, 54, 64), fill=keyhole)
+        draw.rectangle((46, 60, 50, 76), fill=keyhole)
+
+    elif name in ("eye", "eye-off"):
+
+        draw.arc(
+            (8, 18, 88, 78),
+            start=190,
+            end=350,
+            fill=color,
+            width=6
+        )
+
+        draw.arc(
+            (8, 18, 88, 78),
+            start=10,
+            end=170,
+            fill=color,
+            width=6
+        )
+
         draw.ellipse(
-            (21, 27, 27, 33),
-            fill="#07543F"
+            (36, 36, 60, 60),
+            outline=color,
+            width=6
         )
-        draw.rectangle(
-            (23, 31, 25, 38),
-            fill="#07543F"
+
+        if name == "eye-off":
+            draw.line(
+                (12, 12, 84, 84),
+                fill=color,
+                width=7
+            )
+
+    elif name == "edit":
+        draw.line(
+            [(18, 78), (28, 52), (70, 10),
+             (86, 26), (44, 68), (18, 78)],
+            fill=color,
+            width=6
         )
+
+    elif name == "delete":
+        draw.line((14, 24, 82, 24), fill=color, width=7)
+        draw.line((34, 12, 62, 12), fill=color, width=7)
+        draw.rounded_rectangle(
+            (22, 24, 74, 86),
+            radius=6,
+            outline=color,
+            width=6
+        )
+        draw.line((40, 38, 40, 72), fill=color, width=5)
+        draw.line((56, 38, 56, 72), fill=color, width=5)
+
+    return image
+
+
+def get_icon(name, color="#FFFFFF", size=20):
+
+    image = draw_icon(name, color)
 
     return ctk.CTkImage(
         light_image=image,
         dark_image=image,
         size=(size, size)
     )
+
+
+def create_app_icon():
+
+    image = Image.new("RGBA", (256, 256))
+    draw = ImageDraw.Draw(image)
+
+    draw.rounded_rectangle(
+        (8, 8, 248, 248),
+        radius=48,
+        fill="#07543F"
+    )
+
+    lock = draw_icon("lock", "#FFFFFF")
+    lock = lock.resize(
+        (150, 150),
+        Image.Resampling.LANCZOS
+    )
+
+    image.alpha_composite(lock, (53, 53))
+
+    return image
