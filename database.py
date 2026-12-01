@@ -1,28 +1,57 @@
 
+import os
+import sys
 import sqlite3
+
 from pathlib import Path
 
 
-BASE_DIR = Path(__file__).resolve().parent
+# Determine the correct database location.
+
+if getattr(sys, "frozen", False):
+
+    BASE_DIR = Path(
+        os.environ.get(
+            "LOCALAPPDATA",
+            str(Path.home() / "AppData" / "Local")
+        )
+    ) / "CypherSafe"
+
+else:
+
+    BASE_DIR = Path(__file__).resolve().parent
+
+
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "cyphersafe.db"
 
 
 def get_connection(db_path=None):
+
     path = Path(db_path) if db_path else DB_PATH
-    path.parent.mkdir(parents=True, exist_ok=True)
+
+    path.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
 
     connection = sqlite3.connect(path)
+
     connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
+
+    connection.execute(
+        "PRAGMA foreign_keys = ON"
+    )
 
     return connection
 
 
 def initialize_database(db_path=None):
+
     connection = get_connection(db_path)
 
     try:
+
         connection.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,10 +89,16 @@ def initialize_database(db_path=None):
         connection.commit()
 
     finally:
+
         connection.close()
 
 
 if __name__ == "__main__":
+
     initialize_database()
-    print("CypherSafe database initialized successfully.")
+
+    print(
+        "CypherSafe database initialized successfully."
+    )
+
     print(f"Database location: {DB_PATH}")
