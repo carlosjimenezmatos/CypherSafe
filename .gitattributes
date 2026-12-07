@@ -1,0 +1,5 @@
+*.cpp linguist-language=C++
+*.h linguist-language=C++
+*.cpp linguist-detectable=true
+*.h linguist-detectable=true
+*.rc linguist-detectable=false
