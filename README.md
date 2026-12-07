@@ -1,81 +1,63 @@
 # CypherSafe
 
-CypherSafe is a desktop password manager developed as part of our Software Engineering group project at Bath Spa University.
-
-The application allows users to store and manage their passwords securely in one place.
+CypherSafe is a desktop password manager developed using
+C++17 and the Qt 6 framework.
 
 ## Features
 
-- Account registration and login
-- Add, edit and delete passwords
-- Search saved passwords
-- Automatic website categorisation
-- Filter passwords by category
-- Master password verification before revealing saved passwords
+- Master password authentication
 - Encrypted password storage
-- Secure logout
+- Add, edit and delete password entries
+- Password visibility controls
+- Master password verification before revealing passwords
+- Automatic website categorisation
+- Account searching and category filtering
+- Automatic website icons with local caching
+- Desktop graphical user interface
 
-## Technologies Used
+## Technologies
 
-- Python 3.12
-- CustomTkinter
+- C++17
+- Qt 6
 - SQLite
-- Cryptography (Fernet)
+- OpenSSL
 - Argon2
-- Pillow
-- PyInstaller
+- CMake
+- Ninja
 
-## Running the Application
+## Installation
 
-### Windows executable
-
-1. Download the CypherSafe ZIP file.
-2. Extract the entire folder.
+1. Download the latest Windows release from GitHub Releases.
+2. Extract the ZIP archive.
 3. Open CypherSafe.exe.
-4. Create an account and log in.
+4. Create an account and master password.
 
-Python is not required when using the executable.
+Keep the executable and its accompanying libraries together.
 
-### Running from source
+## Build from Source
 
-Install the required dependencies:
-
-```powershell
-pip install -r requirements.txt
-```
-
-Start the application:
+The project requires a C++17 compiler, Qt 6, CMake,
+Ninja, SQLite, OpenSSL and Argon2.
 
 ```powershell
-python main.py
+cmake -S cpp -B cpp/build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build cpp/build --parallel
 ```
 
-## Testing
+## Privacy
 
-The application passed 51 automated tests covering authentication, encryption, database operations, categorisation and password management.
+Password entries are stored locally.
 
-The Windows executable was also tested to check its functionality and data persistence.
+Website icons are retrieved automatically over HTTPS.
+This may disclose website domains to external servers.
+Downloaded icons are cached locally.
 
-To run the automated tests:
+## Project Information
 
-```powershell
-python -m unittest discover -s tests -v
-```
+Developed as part of the Software Engineering group
+project at Bath Spa University.
 
-## Security
+## Version History
 
-Saved passwords are encrypted using Fernet. Master passwords are hashed using Argon2 and are not stored as plain text.
-
-All user data is stored locally.
-
-## Limitations
-
-- Windows executable only.
-- No cloud synchronisation.
-- No master password recovery.
-
-## Version
-
-1.0.0
-
-Developed for the Software Engineering module at Bath Spa University.
+- v2.0.0 - C++ and Qt desktop implementation.
+- v1.0.0 - Original Python implementation.
