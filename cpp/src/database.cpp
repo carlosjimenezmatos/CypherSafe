@@ -1,5 +1,5 @@
 #include "database.h"
-
+ 
 #include <QDir>
 #include <QStandardPaths>
 #include <QSqlQuery>
