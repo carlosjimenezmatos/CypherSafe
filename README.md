@@ -59,5 +59,4 @@ project at Bath Spa University.
 
 ## Version History
 
-- v2.0.0 - C++ and Qt desktop implementation.
-- v1.0.0 - Original Python implementation.
+- v1.0.0 - C++ and Qt desktop implementation.
