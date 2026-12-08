@@ -1,5 +1,5 @@
 #include "favicon.h"
-
+ 
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QStandardPaths>
