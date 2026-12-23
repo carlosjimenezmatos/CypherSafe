@@ -1,4 +1,5 @@
-#include "auth.h" 
+
+#include "auth.h"
 #include "database.h"
 #include "security.h"
 
@@ -41,6 +42,12 @@ bool Auth::createAccount(
 
     if (cleanUsername.isEmpty()) {
         errorMessage = "Please enter a username.";
+        return false;
+    }
+
+    if (cleanUsername.length() > 30) {
+        errorMessage =
+            "Username cannot exceed 30 characters.";
         return false;
     }
 
