@@ -348,6 +348,7 @@ private:
         );
 
         QLineEdit* username = new QLineEdit();
+        username->setMaxLength(30);
         username->setPlaceholderText("Enter username");
 
         QLineEdit* password =
